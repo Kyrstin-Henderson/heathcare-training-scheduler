@@ -28,41 +28,7 @@ A stable internet connection is recommended when downloading the project and ins
 
 # 3. Installation Guide
 
-## Step 1: Download the Project
-
-Download the project repository from GitHub and extract the files to a local folder.
-
-Open Command Prompt in the directory containing the project files.
-
----
-
-## Step 2: Install Required Packages
-
-Run the following command:
-
-```bash
-py -m pip install -r requirements.txt
-```
-
-This installs all required dependencies.
-
----
-
-## Step 3: Start the Application
-
-Run:
-
-```bash
-py -m streamlit run Home.py
-```
-
-Streamlit will launch the application and provide a local web address, typically:
-
-```text
-http://localhost:8501
-```
-
-Open the address in a web browser.
+See Installation Guide [here](INSTALLATION_GUIDE.md)
 
 ---
 
@@ -129,7 +95,7 @@ To locate a specific employee:
 
 To display employees from a specific department:
 
-1. Select a department from the filter options.
+1. Select a department from the dropdown box.
 2. The displayed employee list will update automatically.
 
 ---
@@ -149,12 +115,13 @@ To view all training courses:
 1. Navigate to Training Management.
 2. Review the training records displayed.
 
-Information may include:
+Information displayed includes:
 
-- Training title
+- Training name
 - Category
 - Priority level
-- Renewal period
+- Duration in hours
+- Renewal period in days
 
 ---
 
@@ -170,18 +137,12 @@ The new training record will be stored for future use.
 
 ---
 
-## Searching Training Records
+## Filter Training Records
 
-To search training records:
+To filter training records by category:
 
-1. Enter a search term.
+1. Select the training category from the dropdown box.
 2. Review matching training courses.
-
----
-
-## Filtering Training Records
-
-Users may apply available filters to narrow displayed training information.
 
 ---
 
@@ -212,7 +173,7 @@ The information is stored in the SQLite database.
 
 To review employee schedules:
 
-1. Select an employee.
+1. Visit the Scheduling page.
 2. View previously saved schedule records.
 
 ---
@@ -362,9 +323,7 @@ Possible Solutions:
 
 Current limitations include:
 
-- Overnight shifts are not fully supported.
 - Automated scheduling conflict tests are limited.
-- AI recommendation testing is not fully implemented.
 - Training assignments and scheduling integration can be improved.
 - Duplicate training assignment handling requires enhancement.
 - Performance optimization may be needed for larger datasets.
@@ -376,7 +335,6 @@ Current limitations include:
 Planned enhancements include:
 
 - Expanded scheduling capabilities
-- Enhanced reporting features
 - Additional automated testing
 - Improved AI recommendation validation
 - Better integration between training assignments and employee schedules
@@ -392,7 +350,6 @@ For questions regarding the project, refer to the project repository documentati
 
 **Kevin Ruano**
 - Interface Designer
-- API Specifications
 - Component Interface Definitions
 
 **Kyrstin Henderson**
@@ -402,3 +359,4 @@ For questions regarding the project, refer to the project repository documentati
 Shared Responsibilities:
 - System diagrams
 - Project coordination
+- API Specifications
