@@ -128,3 +128,8 @@ Our goal is to continue improving the system so healthcare managers can organize
 
 Future improvements may include better reporting, more scheduling options, and additional testing.
 
+## Helpful Resources 
+
+- [User Manual](docs/USER_MANUAL.md)
+- [Installation Guide](docs/INSTALLATION_GUIDE.md)
+- [API Documentation](docs/API_DOCUMENTATION.md)
