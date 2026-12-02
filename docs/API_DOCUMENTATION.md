@@ -20,10 +20,10 @@ Provides functionality for creating, searching, filtering, and viewing employee 
 
 | Parameter | Type | Description |
 |------------|---------|-------------|
-| employee_name | String | Employee full name |
-| role | String | Employee job title |
-| department | String | Employee department |
-| email | String | Employee email address |
+| name | Text | Employee full name |
+| role | Text | Employee job title |
+| department | Text | Employee department |
+| email | Text | Employee email address |
 
 ### Operations
 
@@ -31,20 +31,20 @@ Provides functionality for creating, searching, filtering, and viewing employee 
 Creates a new employee record.
 
 **Inputs**
-- employee_name
+- name
 - role
 - department
 - email
 
 **Output**
-- Success confirmation
+- Success confirmation or error message
 - Database record created
 
 #### Search Employee
 Retrieves employee records matching a search term.
 
 **Input**
-- employee_name
+- name
 
 **Output**
 - Matching employee records
@@ -69,10 +69,11 @@ Manages training courses and training requirements for employees.
 
 | Parameter | Type | Description |
 |------------|---------|-------------|
-| training_name | String | Training course title |
-| category | String | Training category |
-| priority | String | Training priority level |
-| renewal_period | Integer | Renewal period in months |
+| training_name | Text | Training course title |
+| duration_hours | Integer | Trainkng Duration in hours |
+| category | Text | Training category |
+| renewal_period_days | Integer | Renewal period in days |
+| priority | Text | Training priority level |
 
 ### Operations
 
@@ -80,14 +81,16 @@ Manages training courses and training requirements for employees.
 
 **Input**
 - training_name
+- duration_hours
 - category
+- renewal_period_days
 - priority
-- renewal_period
 
 **Output**
-- Training successfully added
+- Sucess conformation or error message
+- Database record created 
 
-#### View Trainings
+#### Training Catalog
 
 **Output**
 - List of available training courses
@@ -99,6 +102,15 @@ Manages training courses and training requirements for employees.
 
 **Output**
 - Matching training records
+
+#### Filter Trainings
+Retrieves training by category.
+
+**Input**
+- category
+
+**Output**
+- List of trainings in the selected category
 
 ---
 
@@ -112,27 +124,26 @@ Provides employee shift scheduling while preventing schedule conflicts.
 | Parameter | Type | Description |
 |------------|---------|-------------|
 | employee_id | Integer | Employee identifier |
-| shift_date | Date | Scheduled work date |
-| start_time | Time | Shift start time |
-| end_time | Time | Shift end time |
+| shift_date | Text | Scheduled work date |
+| start_time | Text | Shift start time |
+| end_time | Text | Shift end time |
+| department | Text | Employee department |
 
 ### Operations
 
-#### Create Schedule
+#### Create new Schedule
 
 **Input**
 - employee_id
 - shift_date
 - start_time
 - end_time
+- department
 
 **Output**
-- Schedule saved successfully
+- Success confirmation or error message
 
 #### View Schedule
-
-**Input**
-- employee_id
 
 **Output**
 - Employee schedule records
@@ -156,22 +167,22 @@ Uses historical training information and machine learning predictions to estimat
 
 | Parameter | Type | Description |
 |------------|---------|-------------|
-| employee_training_history | Dataset | Historical training records |
-| employee_information | Dataset | Employee data |
-| training_attributes | Dataset | Information about training requirements |
+| employees | csv file | Employee data |
+| training_data | csv file | Training data |
+| historical_training_data | csv file | Historical training data |
 
 ### Operations
 
 #### Generate Recommendation
 
 **Input**
-- Employee information
-- Training information
-- Historical completion data
+- Employee name
+- Training name
+- Historical training data
 
 **Output**
 - Completion probability score
-- Recommendation category
+- Recommendation message
 
 ### Recommendation Categories
 - Assign Immediately
@@ -186,8 +197,8 @@ Uses historical training information and machine learning predictions to estimat
 
 | Field | Type |
 |---------|---------|
-| employee_id | Integer |
-| employee_name | Text |
+| id | Integer Primary Key |
+| name | Text |
 | role | Text |
 | department | Text |
 | email | Text |
@@ -196,11 +207,23 @@ Uses historical training information and machine learning predictions to estimat
 
 | Field | Type |
 |---------|---------|
-| schedule_id | Integer |
-| employee_id | Integer |
-| shift_date | Date |
-| start_time | Time |
-| end_time | Time |
+| id | Integer Primary Key |
+| employee_id | Integer Foreign Key|
+| shift_date | Text |
+| start_time | Text |
+| end_time | Text |
+| department | Text |
+
+## Training Table
+
+| Field | Type |
+|---------|---------|
+| id | Integer Primary Key |
+| training_name | Text |
+| duration_hours | Integer |
+| category | Text |
+| renewal_period_days | Integer |
+| priority | Text |
 
 ### Relationships
 
