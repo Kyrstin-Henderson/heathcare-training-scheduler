@@ -233,7 +233,10 @@ if assign_clicked:
                 "This employee already has this training assigned."
             )
         else:
-            next_id = len(assignments_df) + 1
+            if assignments_df.empty:
+                next_id = 1
+            else:
+                next_id = int(assignments_df["assignment_id"].max()) + 1
 
             assigned_date = datetime.today()
 
