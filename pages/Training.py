@@ -1,5 +1,7 @@
+
 import sqlite3
 from pathlib import Path
+from contextlib import closing
 
 import pandas as pd
 import streamlit as st
@@ -13,42 +15,34 @@ def get_connection():
 
 
 def initialize_database():
-    with get_connection() as conn:
-        conn.execute("""
-            CREATE TABLE IF NOT EXISTS trainings (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                training_name TEXT NOT NULL,
-                duration_hours INTEGER NOT NULL,
-                category TEXT NOT NULL,
-                renewal_period_days INTEGER NOT NULL,
-                priority TEXT NOT NULL
-            )
-        """)
+    with closing(get_connection()) as conn:
+        with conn:
+            conn.execute("""
+                CREATE TABLE IF NOT EXISTS trainings (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    training_name TEXT NOT NULL,
+                    duration_hours INTEGER NOT NULL,
+                    category TEXT NOT NULL,
+                    renewal_period_days INTEGER NOT NULL,
+                    priority TEXT NOT NULL
+                )
+            """)
+
 
 def import_trainings_from_csv():
     csv_path = Path(__file__).resolve().parent.parent / "data" / "training_data.csv"
 
     trainings = pd.read_csv(csv_path)
 
-    with get_connection() as conn:
-        for _, row in trainings.iterrows():
-            try:
-                conn.execute(
-                    """
-                    INSERT INTO trainings
-                    (training_name, duration_hours, category, renewal_period_days, priority)
-                    VALUES (?, ?, ?, ?, ?)
-                    """,
-                    (
-                        row["training_name"],
-                        row["duration_hours"],
-                        row["category"],
-                        row["renewal_period_days"],
-                        row["priority"],
-                    ),
-                )
-            except sqlite3.IntegrityError:
-                pass
+    for _, row in trainings.iterrows():
+        add_training(
+            str(row["training_name"]),
+            int(row["duration_hours"]),
+            row["category"],
+            int(row["renewal_period_days"]),
+            row["priority"]
+        )
+
 
 def add_training(
     training_name,
@@ -57,30 +51,56 @@ def add_training(
     renewal_period_days,
     priority
 ):
-    with get_connection() as conn:
-        conn.execute(
-            """
-            INSERT INTO trainings (
-                training_name,
-                duration_hours,
-                category,
-                renewal_period_days,
-                priority
+    # Remove unnecessary spaces from training name
+    training_name = " ".join(training_name.split())
+
+    if not training_name:
+        raise ValueError("Please enter a training name.")
+
+    with closing(get_connection()) as conn:
+        with conn:
+
+            # Prevent simultaneous duplicate inserts
+            conn.execute("BEGIN IMMEDIATE")
+
+            # Check for an existing training name
+            existing_trainings = conn.execute(
+                "SELECT training_name FROM trainings"
+            ).fetchall()
+
+            for row in existing_trainings:
+
+                existing_name = " ".join(row[0].split())
+
+                if existing_name.casefold() == training_name.casefold():
+                    return False
+
+            # Save training if it does not exist
+            conn.execute(
+                """
+                INSERT INTO trainings (
+                    training_name,
+                    duration_hours,
+                    category,
+                    renewal_period_days,
+                    priority
+                )
+                VALUES (?, ?, ?, ?, ?)
+                """,
+                (
+                    training_name,
+                    duration_hours,
+                    category,
+                    renewal_period_days,
+                    priority
+                )
             )
-            VALUES (?, ?, ?, ?, ?)
-            """,
-            (
-                training_name,
-                duration_hours,
-                category,
-                renewal_period_days,
-                priority
-            )
-        )
+
+    return True
 
 
 def get_trainings():
-    with get_connection() as conn:
+    with closing(get_connection()) as conn:
         return pd.read_sql_query(
             """
             SELECT
@@ -99,13 +119,15 @@ def get_trainings():
 # Create table if needed
 initialize_database()
 
-count = pd.read_sql_query(
-    "SELECT COUNT(*) AS count FROM trainings",
-    get_connection()
-)
+with closing(get_connection()) as conn:
+    count = pd.read_sql_query(
+        "SELECT COUNT(*) AS count FROM trainings",
+        conn
+    )
 
 if count.iloc[0]["count"] == 0:
     import_trainings_from_csv()
+
 
 st.title("Training Management")
 st.write("Manage training courses and requirements.")
@@ -163,15 +185,23 @@ with st.form("training_form"):
 
             try:
 
-                add_training(
-                    training_name.strip(),
+                added = add_training(
+                    training_name,
                     duration_hours,
                     category,
                     renewal_period_days,
                     priority
                 )
 
-                st.success("Training added successfully!")
+                if added:
+
+                    st.success("Training added successfully!")
+
+                else:
+
+                    st.error(
+                        "A training course with this name already exists."
+                    )
 
             except sqlite3.Error:
 
@@ -242,7 +272,8 @@ try:
                 .str.contains(
                     search,
                     case=False,
-                    na=False
+                    na=False,
+                    regex=False
                 )
             ]
 
