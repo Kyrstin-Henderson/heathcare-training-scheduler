@@ -223,40 +223,49 @@ if assign_clicked:
                 ]
             )
 
-        # Prevent duplicate pending training assignments
-        duplicate = assignments_df[
-            (assignments_df["employee_id"] == employee_id)
-            & (assignments_df["training_id"] == training_id)
+        existing_assignment = assignments_df[
+            (assignments_df["employee_id"] == st.session_state["employee_id"])
+            & (assignments_df["training_id"] == st.session_state["training_id"])
             & (assignments_df["status"].isin(["Pending", "Overdue"]))
         ]
-
-        if not duplicate.empty:
-
+        if not existing_assignment.empty:
             st.error(
-                "This employee already has an active "
-                "assignment for this training course."
+                "This employee already has this training assigned."
             )
-
         else:
-
             if assignments_df.empty:
                 next_id = 1
             else:
-                next_id = int(
-                    assignments_df["assignment_id"].max()
-                ) + 1
+                next_id = int(assignments_df["assignment_id"].max()) + 1
 
             assigned_date = datetime.today()
-            due_date = assigned_date + timedelta(days=60)
+
+            due_date = assigned_date + timedelta(
+                days=60
+            )
 
             new_row = {
-                "assignment_id": next_id,
-                "employee_id": employee_id,
-                "training_id": training_id,
-                "assigned_date": assigned_date.strftime("%Y-%m-%d"),
-                "due_date": due_date.strftime("%Y-%m-%d"),
-                "status": "Pending"
-            }
+                "assignment_id":
+                    next_id,
+
+                "employee_id":
+                    st.session_state["employee_id"],
+
+                "training_id":
+                    st.session_state["training_id"],
+
+                "assigned_date":
+                    assigned_date.strftime(
+                        "%Y-%m-%d"
+                    ),
+
+                "due_date":
+                    due_date.strftime(
+                        "%Y-%m-%d"
+                    ),
+                "status":
+                    "Pending"
+        }
 
             assignments_df = pd.concat(
                 [
@@ -271,14 +280,18 @@ if assign_clicked:
                 index=False
             )
 
-            st.success("Training assigned successfully!")
-
-            st.write(
-                f"Employee: {employee_options[employee_id]}"
+            st.success(
+                "Training assigned successfully!"
             )
 
             st.write(
-                f"Training: {training_options[training_id]}"
+                f"Employee: "
+                f"{employee_options[st.session_state['employee_id']]}"
+            )
+
+            st.write(
+                f"Training: "
+                f"{training_options[st.session_state['training_id']]}"
             )
 
 # Upcoming Training Assignments
