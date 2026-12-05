@@ -218,63 +218,73 @@ if assign_clicked:
                 ]
             )
 
-        next_id = len(assignments_df) + 1
+        existing_assignment = assignments_df[
+            (assignments_df["employee_id"] == st.session_state["employee_id"])
+            & (assignments_df["training_id"] == st.session_state["training_id"])
+            & (assignments_df["status"].isin(["Pending", "Overdue"]))
+        ]
+        if not existing_assignment.empty:
+            st.error(
+                "This employee already has this training assigned."
+            )
+        else:
+            next_id = len(assignments_df) + 1
 
-        assigned_date = datetime.today()
+            assigned_date = datetime.today()
 
-        due_date = assigned_date + timedelta(
-            days=60
-        )
+            due_date = assigned_date + timedelta(
+                days=60
+            )
 
-        new_row = {
-            "assignment_id":
-                next_id,
+            new_row = {
+                "assignment_id":
+                    next_id,
 
-            "employee_id":
-                st.session_state["employee_id"],
+                "employee_id":
+                    st.session_state["employee_id"],
 
-            "training_id":
-                st.session_state["training_id"],
+                "training_id":
+                    st.session_state["training_id"],
 
-            "assigned_date":
-                assigned_date.strftime(
-                    "%Y-%m-%d"
-                ),
+                "assigned_date":
+                    assigned_date.strftime(
+                        "%Y-%m-%d"
+                    ),
 
-            "due_date":
-                due_date.strftime(
-                    "%Y-%m-%d"
-                ),
-            "status":
-                "Pending"
-       }
+                "due_date":
+                    due_date.strftime(
+                        "%Y-%m-%d"
+                    ),
+                "status":
+                    "Pending"
+        }
 
-        assignments_df = pd.concat(
-            [
-                assignments_df,
-                pd.DataFrame([new_row])
-            ],
-            ignore_index=True
-        )
+            assignments_df = pd.concat(
+                [
+                    assignments_df,
+                    pd.DataFrame([new_row])
+                ],
+                ignore_index=True
+            )
 
-        assignments_df.to_csv(
-            ASSIGNMENT_FILE,
-            index=False
-        )
+            assignments_df.to_csv(
+                ASSIGNMENT_FILE,
+                index=False
+            )
 
-        st.success(
-            "Training assigned successfully!"
-        )
+            st.success(
+                "Training assigned successfully!"
+            )
 
-        st.write(
-            f"Employee: "
-            f"{employee_options[st.session_state['employee_id']]}"
-        )
+            st.write(
+                f"Employee: "
+                f"{employee_options[st.session_state['employee_id']]}"
+            )
 
-        st.write(
-            f"Training: "
-            f"{training_options[st.session_state['training_id']]}"
-        )
+            st.write(
+                f"Training: "
+                f"{training_options[st.session_state['training_id']]}"
+            )
 
 # Upcoming Training Assignments
 st.subheader("Upcoming Training Assignments")
