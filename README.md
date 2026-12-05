@@ -6,6 +6,8 @@ This project is a web application designed to help managers track employee train
 
 The application is being developed using Streamlit, SQLite, and scikit-learn as part of a software development project.
 
+## Live Demo
+🔗 Streamlit App: [Healthcare Training Scheduler](https://heathcare-training-scheduler-dtwh4qdsypvw3nc7k65exa.streamlit.app/)
 ## Team Members:
 - Kevin Ruano - Interface Designer
   - Responsible for API specifications and component interface definitions.
