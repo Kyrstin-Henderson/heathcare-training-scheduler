@@ -88,7 +88,7 @@ active_training_count = len(
 )
 
 st.metric(
-    "Current Active Trainings (Historical Data)",
+    "Current Active Trainings",
     active_training_count
 )
 
